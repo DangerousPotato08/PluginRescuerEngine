@@ -1,0 +1,13 @@
+{
+  "build_system": "maven",
+  "platform_detected": "spigot",
+  "source_version_detected": "1.12.2",
+  "plugin_yml": {
+    "name": "FixtureBMaterials",
+    "version": "1.0.0",
+    "main": "com.example.materials.MaterialsPlugin",
+    "api_version": null,
+    "commands": ["givewool"]
+  },
+  "warnings": []
+}

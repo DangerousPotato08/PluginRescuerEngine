@@ -1,0 +1,7 @@
+name: FixtureBMaterials
+version: 1.0.0
+main: com.example.materials.MaterialsPlugin
+commands:
+  givewool:
+    description: Gives wool
+    usage: /givewool

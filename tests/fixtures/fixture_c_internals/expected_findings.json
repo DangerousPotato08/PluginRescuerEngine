@@ -1,0 +1,7 @@
+{
+  "fixture": "fixture_c_internals",
+  "findings": [
+    {"file": "src/main/java/com/example/internals/InternalsPlugin.java", "line": 3, "category": "server_internals", "severity": "error", "symbol": "net.minecraft.server.v1_12_R1"},
+    {"file": "src/main/java/com/example/internals/InternalsPlugin.java", "line": 14, "category": "version_parsing", "severity": "warning", "symbol": "split-version-package"}
+  ]
+}

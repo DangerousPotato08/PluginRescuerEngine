@@ -29,15 +29,31 @@ def test_help_exits_zero():
     assert "--to" in res.stdout
 
 
-def test_accepts_valid_flags():
-    res = run_cli(["--platform", "spigot", "--from", "1.12.2", "--to", "26.1.2", "./my-plugin"])
+def test_accepts_valid_flags(tmp_path):
+    fixture = ROOT / "tests" / "fixtures" / "fixture_a_hello"
+    work_dir = tmp_path / "work"
+    res = run_cli(
+        [
+            "--platform",
+            "spigot",
+            "--from",
+            "1.12.2",
+            "--to",
+            "26.1.2",
+            str(fixture),
+            "--work-dir",
+            str(work_dir),
+        ]
+    )
     assert res.returncode == 0, res.stderr
     report = json.loads(res.stdout)
     assert report["platform"] == "spigot"
     assert report["from"] == "1.12.2"
     assert report["to"] == "26.1.2"
-    assert report["project_path"] == "./my-plugin"
-    assert report["status"] == "not_implemented"
+    assert report["project_path"] == str(fixture.resolve())
+    assert report["work_path"] == str(work_dir.resolve())
+    assert report["status"] == "intake_complete"
+    assert report["build_system"] == "maven"
 
 
 def test_rejects_bad_platform():
@@ -69,7 +85,20 @@ def test_rejects_target_without_paper_api():
     assert "paper api" in combined
 
 
-def test_main_callable_returns_int():
+def test_main_callable_returns_int(tmp_path):
     # direct call path (used as thin wrapper)
-    rc = main(["--platform", "bukkit", "--from", "1.12.2", "--to", "26.1.2", "./p"])
+    fixture = ROOT / "tests" / "fixtures" / "fixture_a_hello"
+    rc = main(
+        [
+            "--platform",
+            "bukkit",
+            "--from",
+            "1.12.2",
+            "--to",
+            "26.1.2",
+            str(fixture),
+            "--work-dir",
+            str(tmp_path / "work"),
+        ]
+    )
     assert rc == 0

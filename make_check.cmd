@@ -6,6 +6,6 @@ python -m ruff check .
 if errorlevel 1 exit /b %errorlevel%
 python -m pytest -q
 if errorlevel 1 exit /b %errorlevel%
-python -m plugins_rescuer.cli.main --platform spigot --from 1.12.2 --to 26.1.2 ./example-plugin
+python scripts\smoke.py
 if errorlevel 1 exit /b %errorlevel%
 echo make check: OK

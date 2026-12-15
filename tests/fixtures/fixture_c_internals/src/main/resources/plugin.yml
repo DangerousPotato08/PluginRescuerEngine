@@ -1,0 +1,7 @@
+name: FixtureCInternals
+version: 1.0.0
+main: com.example.internals.InternalsPlugin
+commands:
+  vercheck:
+    description: Checks version
+    usage: /vercheck

@@ -41,6 +41,12 @@ def _build_parser() -> argparse.ArgumentParser:
         "project_path",
         help="Path to the plugin project directory to upgrade.",
     )
+    parser.add_argument(
+        "--work-dir",
+        dest="work_dir",
+        default=None,
+        help="Directory for the converted copy (default: <project>_rescued next to project).",
+    )
     return parser
 
 
@@ -58,8 +64,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         source_version=args.source_version,
         target_version=args.target_version,
         project_path=args.project_path,
+        work_dir=args.work_dir,
     )
-    report = run_job(options)
+    try:
+        report = run_job(options)
+    except (ValueError, FileNotFoundError, NotADirectoryError, FileExistsError) as exc:
+        parser.error(str(exc))
     json.dump(report, sys.stdout, indent=2, ensure_ascii=False)
     sys.stdout.write("\n")
     return 0 if report.get("status") != "error" else 1

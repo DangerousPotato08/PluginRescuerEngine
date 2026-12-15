@@ -1,0 +1,440 @@
+{
+  "schema_version": 1,
+  "generated_from": {
+    "mojang_manifest": "https://launchermeta.mojang.com/mc/game/version_manifest_v2.json",
+    "paper_versions": "https://fill.papermc.io/v3/projects/paper",
+    "paper_java_requirements_doc": "https://docs.papermc.io/paper/getting-started/"
+  },
+  "notes": [
+    "Only Java Edition releases >= 1.12.2 are included.",
+    "min_java is from Mojang per-version javaVersion.majorVersion (launcher metadata).",
+    "paper_api indicates whether Paper has builds for that exact Minecraft version per Fill API v3.",
+    "This file should be refreshed when new Minecraft releases appear."
+  ],
+  "versions": [
+    {
+      "version": "1.12.2",
+      "order": 1,
+      "release_time": "2017-09-18",
+      "min_java": 8,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.13",
+      "order": 2,
+      "release_time": "2018-07-18",
+      "min_java": 8,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.13.1",
+      "order": 3,
+      "release_time": "2018-08-22",
+      "min_java": 8,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.13.2",
+      "order": 4,
+      "release_time": "2018-10-22",
+      "min_java": 8,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.14",
+      "order": 5,
+      "release_time": "2019-04-23",
+      "min_java": 8,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.14.1",
+      "order": 6,
+      "release_time": "2019-05-13",
+      "min_java": 8,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.14.2",
+      "order": 7,
+      "release_time": "2019-05-27",
+      "min_java": 8,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.14.3",
+      "order": 8,
+      "release_time": "2019-06-24",
+      "min_java": 8,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.14.4",
+      "order": 9,
+      "release_time": "2019-07-19",
+      "min_java": 8,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.15",
+      "order": 10,
+      "release_time": "2019-12-09",
+      "min_java": 8,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.15.1",
+      "order": 11,
+      "release_time": "2019-12-16",
+      "min_java": 8,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.15.2",
+      "order": 12,
+      "release_time": "2020-01-17",
+      "min_java": 8,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.16",
+      "order": 13,
+      "release_time": "2020-06-23",
+      "min_java": 8,
+      "paper_api": false,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.16.1",
+      "order": 14,
+      "release_time": "2020-06-24",
+      "min_java": 8,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.16.2",
+      "order": 15,
+      "release_time": "2020-08-11",
+      "min_java": 8,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.16.3",
+      "order": 16,
+      "release_time": "2020-09-10",
+      "min_java": 8,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.16.4",
+      "order": 17,
+      "release_time": "2020-10-29",
+      "min_java": 8,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.16.5",
+      "order": 18,
+      "release_time": "2021-01-14",
+      "min_java": 8,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.17",
+      "order": 19,
+      "release_time": "2021-06-08",
+      "min_java": 16,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.17.1",
+      "order": 20,
+      "release_time": "2021-07-06",
+      "min_java": 16,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.18",
+      "order": 21,
+      "release_time": "2021-11-30",
+      "min_java": 17,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.18.1",
+      "order": 22,
+      "release_time": "2021-12-10",
+      "min_java": 17,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.18.2",
+      "order": 23,
+      "release_time": "2022-02-28",
+      "min_java": 17,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.19",
+      "order": 24,
+      "release_time": "2022-06-07",
+      "min_java": 17,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.19.1",
+      "order": 25,
+      "release_time": "2022-07-27",
+      "min_java": 17,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.19.2",
+      "order": 26,
+      "release_time": "2022-08-05",
+      "min_java": 17,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.19.3",
+      "order": 27,
+      "release_time": "2022-12-07",
+      "min_java": 17,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.19.4",
+      "order": 28,
+      "release_time": "2023-03-14",
+      "min_java": 17,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.20",
+      "order": 29,
+      "release_time": "2023-06-02",
+      "min_java": 17,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.20.1",
+      "order": 30,
+      "release_time": "2023-06-12",
+      "min_java": 17,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.20.2",
+      "order": 31,
+      "release_time": "2023-09-20",
+      "min_java": 17,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.20.3",
+      "order": 32,
+      "release_time": "2023-12-04",
+      "min_java": 17,
+      "paper_api": false,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.20.4",
+      "order": 33,
+      "release_time": "2023-12-07",
+      "min_java": 17,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.20.5",
+      "order": 34,
+      "release_time": "2024-04-23",
+      "min_java": 21,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.20.6",
+      "order": 35,
+      "release_time": "2024-04-29",
+      "min_java": 21,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.21",
+      "order": 36,
+      "release_time": "2024-06-13",
+      "min_java": 21,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.21.1",
+      "order": 37,
+      "release_time": "2024-08-08",
+      "min_java": 21,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.21.2",
+      "order": 38,
+      "release_time": "2024-10-22",
+      "min_java": 21,
+      "paper_api": false,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.21.3",
+      "order": 39,
+      "release_time": "2024-10-23",
+      "min_java": 21,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.21.4",
+      "order": 40,
+      "release_time": "2024-12-03",
+      "min_java": 21,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.21.5",
+      "order": 41,
+      "release_time": "2025-03-25",
+      "min_java": 21,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.21.6",
+      "order": 42,
+      "release_time": "2025-06-17",
+      "min_java": 21,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.21.7",
+      "order": 43,
+      "release_time": "2025-06-30",
+      "min_java": 21,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.21.8",
+      "order": 44,
+      "release_time": "2025-07-17",
+      "min_java": 21,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.21.9",
+      "order": 45,
+      "release_time": "2025-09-30",
+      "min_java": 21,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.21.10",
+      "order": 46,
+      "release_time": "2025-10-07",
+      "min_java": 21,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "1.21.11",
+      "order": 47,
+      "release_time": "2025-12-09",
+      "min_java": 21,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "26.1",
+      "order": 48,
+      "release_time": "2026-03-24",
+      "min_java": 25,
+      "paper_api": false,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "26.1.1",
+      "order": 49,
+      "release_time": "2026-04-01",
+      "min_java": 25,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "26.1.2",
+      "order": 50,
+      "release_time": "2026-04-09",
+      "min_java": 25,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "26.2",
+      "order": 51,
+      "release_time": "2026-06-16",
+      "min_java": 25,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "26.3",
+      "order": 52,
+      "release_time": "2026-09-15",
+      "min_java": 25,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    },
+    {
+      "version": "26.4",
+      "order": 53,
+      "release_time": "2026-12-08",
+      "min_java": 25,
+      "paper_api": true,
+      "mojang_java_source": "mojang version manifest javaVersion.majorVersion"
+    }
+  ]
+}

@@ -1,9 +1,6 @@
-{
-  "fixture": "fixture_b_materials",
-  "findings": [
-    {"file": "src/main/java/com/example/materials/MaterialsPlugin.java", "line": 17, "category": "legacy_material", "severity": "error", "symbol": "Material.WOOL"},
-    {"file": "src/main/java/com/example/materials/MaterialsPlugin.java", "line": 17, "category": "legacy_item_data", "severity": "error", "symbol": "ItemStack(data)"},
-    {"file": "src/main/java/com/example/materials/MaterialsPlugin.java", "line": 18, "category": "legacy_material", "severity": "error", "symbol": "Material.INK_SACK"},
-    {"file": "src/main/java/com/example/materials/MaterialsPlugin.java", "line": 18, "category": "legacy_item_data", "severity": "error", "symbol": "ItemStack(data)"}
-  ]
-}
+{"fixture": "fixture_b_materials", "findings": [
+  {"file": "src/main/java/com/example/materials/MaterialsPlugin.java", "line": 19, "category": "legacy_item_data", "severity": "error", "symbol": "ItemStack(data)"},
+  {"file": "src/main/java/com/example/materials/MaterialsPlugin.java", "line": 19, "category": "legacy_material", "severity": "error", "symbol": "Material.WOOL"},
+  {"file": "src/main/java/com/example/materials/MaterialsPlugin.java", "line": 20, "category": "legacy_item_data", "severity": "error", "symbol": "ItemStack(data)"},
+  {"file": "src/main/java/com/example/materials/MaterialsPlugin.java", "line": 20, "category": "legacy_material", "severity": "error", "symbol": "Material.INK_SACK"}
+]}

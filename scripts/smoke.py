@@ -14,7 +14,9 @@ from plugins_rescuer.pipeline import JobOptions, run_job  # noqa: E402
 fixture = ROOT / "tests" / "fixtures" / "fixture_a_hello"
 work = Path(tempfile.mkdtemp()) / "work"
 try:
-    report = run_job(JobOptions("spigot", "1.12.2", "26.1.2", str(fixture), str(work), run_baseline=False))
+    report = run_job(
+        JobOptions("spigot", "1.12.2", "26.1.2", str(fixture), str(work), run_baseline=False)
+    )
     assert report["status"] == "intake_complete"
     assert report["build_system"] == "maven"
     assert report["plugin_yml"]["name"] == "FixtureAHello"

@@ -12,14 +12,16 @@ class JobOptions:
     target_version: str
     project_path: str
     work_dir: str | None = None
+    run_baseline: bool = False
 
 
 def run_job(options: JobOptions) -> dict:
     """Run the upgrade pipeline and return a report dict.
 
-    Stage 1: validates inputs and performs intake (copy + detect). Later stages add
-    scan, rules, build, AI loop, server test.
+    Stage 2: validates inputs, performs intake, runs baseline build in Docker.
+    Later stages add scan, rules, target build, AI loop, server test.
     """
+    from plugins_rescuer.build import build_maven_in_docker, docker_available, java_for_source
     from plugins_rescuer.intake import run_intake
     from plugins_rescuer.versioning import validate_version_pair
 
@@ -36,8 +38,32 @@ def run_job(options: JobOptions) -> dict:
         source_version_flag=options.source_version,
         work_dir=options.work_dir,
     )
+
+    baseline = None
+    status = "intake_complete"
+    notes = ["Intake complete."]
+    if options.run_baseline and intake.build_system == "maven":
+        if not docker_available():
+            notes.append("Docker daemon not available; baseline build skipped.")
+            status = "intake_complete"
+        else:
+            baseline = build_maven_in_docker(
+                intake.work_path,
+                java_version=java_for_source(options.source_version),
+                log_name="baseline-build.log",
+            ).to_dict()
+            status = "baseline_complete" if baseline["success"] else "baseline_failed"
+            notes.append("Baseline build ran in Docker.")
+    elif options.run_baseline:
+        notes.append(
+            f"Baseline build not supported for build system {intake.build_system!r} (Maven only)."
+        )
+    else:
+        notes.append("Baseline build skipped (run_baseline=False).")
+
+    notes.append("Later pipeline stages not implemented yet.")
     return {
-        "status": "intake_complete",
+        "status": status,
         "platform": options.platform,
         "from": options.source_version,
         "to": options.target_version,
@@ -48,7 +74,8 @@ def run_job(options: JobOptions) -> dict:
         "platform_detected": intake.platform_detected,
         "source_version_detected": intake.source_version_detected,
         "warnings": intake.warnings,
+        "baseline": baseline,
         "levels_reached": [],
         "findings": [],
-        "notes": ["Intake complete. Later pipeline stages not implemented yet."],
+        "notes": notes,
     }

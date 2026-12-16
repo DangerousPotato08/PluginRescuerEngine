@@ -52,7 +52,7 @@ def test_accepts_valid_flags(tmp_path):
     assert report["to"] == "26.1.2"
     assert report["project_path"] == str(fixture.resolve())
     assert report["work_path"] == str(work_dir.resolve())
-    assert report["status"] == "intake_complete"
+    assert report["status"] == "rules_complete"
     assert report["build_system"] == "maven"
 
 

@@ -1,0 +1,9 @@
+id: version-string-parsing
+platforms: [bukkit, spigot, paper]
+from: '<=1.12.2'
+to: '>=1.13'
+match: 'Bukkit\.getServer\(\)\.getClass\(\)\.getPackage\(\)\.getName\(\)\.split\("\\\\\."\)\[3\]'
+action: rename
+result: 'Bukkit.getMinecraftVersion()'
+source: 'Paper Javadocs: org.bukkit.Bukkit.getMinecraftVersion() is present in Paper 26.1 and 26.3 API'
+test: fixture_c_internals

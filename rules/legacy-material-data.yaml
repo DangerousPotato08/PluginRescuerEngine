@@ -1,0 +1,15 @@
+id: legacy-material-data
+platforms: [bukkit, spigot, paper]
+from: '<=1.12.2'
+to: '>=1.13'
+match: 'new ItemStack\(Material\.(?P<material>WOOL|INK_SACK),\s*(?P<amount>\d+),\s*\(short\)\s*(?P<data>\d+)\)'
+action: lookup
+result:
+  template: 'new ItemStack(Material.{mapped}, {amount})'
+  values:
+    WOOL:
+      '14': RED_WOOL
+    INK_SACK:
+      '1': RED_DYE
+source: 'Minecraft 1.13 The Flattening; WOOL 14 is RED_WOOL and INK_SACK 1 is RED_DYE; both constants verified in Paper 26.1.2 Javadocs'
+test: fixture_b_materials

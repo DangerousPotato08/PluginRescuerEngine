@@ -1,0 +1,9 @@
+id: server-internals-flag
+platforms: [bukkit, spigot, paper]
+from: '<=1.12.2'
+to: '>=1.13'
+match: 'net\.minecraft\.server'
+action: flag_only
+result: 'net.minecraft.server and versioned internal packages are unsupported on Paper 26.1.2; needs a person'
+source: 'Research fact: 26.1 server jars are unobfuscated and Paper removed its remapper'
+test: fixture_c_internals

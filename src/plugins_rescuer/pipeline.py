@@ -13,16 +13,19 @@ class JobOptions:
     project_path: str
     work_dir: str | None = None
     run_baseline: bool = False
+    run_rules: bool = True
 
 
 def run_job(options: JobOptions) -> dict:
     """Run the upgrade pipeline and return a report dict.
 
-    Stage 2: validates inputs, performs intake, runs baseline build in Docker.
-    Later stages add scan, rules, target build, AI loop, server test.
+    Stage 4: validates inputs, performs intake, optional baseline build, scan and fixed rules.
+    Later stages add target build, AI loop, server test and report.
     """
     from plugins_rescuer.build import build_maven_in_docker, docker_available, java_for_source
     from plugins_rescuer.intake import run_intake
+    from plugins_rescuer.rules import apply_rules
+    from plugins_rescuer.scan import scan_project
     from plugins_rescuer.versioning import validate_version_pair
 
     validate_version_pair(options.source_version, options.target_version)
@@ -61,7 +64,24 @@ def run_job(options: JobOptions) -> dict:
     else:
         notes.append("Baseline build skipped (run_baseline=False).")
 
-    notes.append("Later pipeline stages not implemented yet.")
+    findings_before = scan_project(intake.work_path)
+    rules_result = None
+    if options.run_rules and status != "baseline_failed":
+        rules_result = apply_rules(
+            intake.work_path,
+            source_version=options.source_version,
+            target_version=options.target_version,
+            platform=options.platform,
+        )
+        status = "rules_complete"
+        notes.append(f"Applied {len(rules_result.applied_rules)} fixed rule(s) and committed them.")
+        notes.extend(rules_result.notes)
+    elif options.run_rules:
+        notes.append("Rules skipped because the baseline build failed.")
+    else:
+        notes.append("Rules skipped (run_rules=False).")
+
+    findings_after = rules_result.findings_after if rules_result else findings_before
     return {
         "status": status,
         "platform": options.platform,
@@ -76,6 +96,8 @@ def run_job(options: JobOptions) -> dict:
         "warnings": intake.warnings,
         "baseline": baseline,
         "levels_reached": [],
-        "findings": [],
+        "findings_before": [item.to_dict() for item in findings_before],
+        "findings": [item.to_dict() for item in findings_after],
+        "rules": rules_result.to_dict() if rules_result else None,
         "notes": notes,
     }

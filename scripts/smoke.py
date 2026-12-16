@@ -17,7 +17,7 @@ try:
     report = run_job(
         JobOptions("spigot", "1.12.2", "26.1.2", str(fixture), str(work), run_baseline=False)
     )
-    assert report["status"] == "intake_complete"
+    assert report["status"] == "rules_complete"
     assert report["build_system"] == "maven"
     assert report["plugin_yml"]["name"] == "FixtureAHello"
     print("smoke ok:", report["status"])

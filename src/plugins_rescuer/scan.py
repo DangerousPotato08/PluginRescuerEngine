@@ -181,7 +181,7 @@ def _iter_java_files(project_dir: Path) -> list[Path]:
     files = []
     for p in project_dir.rglob("*.java"):
         parts = {x.lower() for x in p.parts}
-        if "target" in parts or "build" in parts or ".git" in parts:
+        if "target" in parts or "build" in parts or ".git" in parts or "expected_after" in parts:
             continue
         files.append(p)
     return sorted(files)

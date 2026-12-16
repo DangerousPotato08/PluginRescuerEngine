@@ -1,0 +1,16 @@
+id: target-metadata-26-1-2
+platforms: [bukkit, spigot, paper]
+from: '<=1.12.2'
+to: '>=26.1.2'
+match: 'plugin.yml|pom.xml'
+action: metadata_edit
+result:
+  api_version: '26.1.2'
+  java_version: 25
+  paper_repository: 'https://repo.papermc.io/repository/maven-public/'
+  dependency:
+    group_id: io.papermc.paper
+    artifact_id: paper-api
+    version: '[26.1.2.build,)'
+source: 'Paper project setup docs: Paper repo, io.papermc.paper:paper-api, Java 25; plugin.yml docs: api-version 1.13 to 26.3'
+test: fixture_a_hello

@@ -62,4 +62,39 @@
   - Only the two fixture-proven legacy Material/data mappings are covered; the full 1.13 flattening table is still TODO.
   - Server internals are flagged, not rewritten.
   - Metadata rewriting is Maven-only and pinned to the tested 26.1.2 target.
-  - Stages 5 through 10 are not implemented yet.
+  - Stages 6 through 10 were not implemented at the end of Stage 4.
+
+## Stage 5 - Target build against Paper API
+
+- Tag: pending (not committed yet).
+- Decisions confirmed before implementation:
+  - Read the Paper API dependency version from the converted `pom.xml` written by Stage 4, not from a hard-coded constant.
+  - Use a named Docker Maven cache volume mounted at `/root/.m2/repository`; volume name: `plugins-rescuer-maven-cache`.
+  - Use a Java 25 Maven image. The first approved tag `maven:3.9.9-eclipse-temurin-25` did not exist; Docker Hub verification led to the approved replacement `maven:3.10.2-eclipse-temurin-25`.
+  - Parse Maven text output and turn `[ERROR] file:[line,column] message` lines into structured compiler errors.
+  - Maven only; Gradle remains for a later stage.
+  - `run_job()` runs the target build by default and stops with status `target_build_failed` when it fails.
+- Built:
+  - `paper_api_dependency_from_pom()` resolves `io.papermc.paper:paper-api` from the converted `pom.xml` and rejects missing or mismatched versions with a clear error.
+  - `ensure_maven_cache()` creates and reuses `plugins-rescuer-maven-cache` for all Docker Maven builds.
+  - `build_target_with_paper()` builds with `maven:3.10.2-eclipse-temurin-25`, captures `target-build.log`, and attaches structured errors.
+  - `CompileError` records `file`, `line`, `column`, and `message`; `BuildResult.to_dict()` includes `errors`.
+  - `run_job()` adds a `target_build` report field and statuses `target_build_complete` or `target_build_failed`.
+- Tests added:
+  - Paper API dependency resolution from the rewritten `pom.xml`.
+  - Missing dependency and version mismatch produce clear errors.
+  - Maven `[ERROR]` lines become structured compiler errors and duplicates are ignored.
+  - Fixture A compiles against Paper API after rules.
+  - A deliberately broken fixture produces errors with the correct file and line.
+  - Fixture C fails with an error pointing at the `net.minecraft.server` internals import.
+- Test results:
+  - `python -m ruff check .`: all checks passed.
+  - `python -m pytest -q`: 72 passed.
+  - `python scripts\smoke.py`: `smoke ok: target_build_complete`.
+  - `cmd /c make_check.cmd`: `make check: OK`.
+- Known gaps:
+  - The first Java 25 build can exceed the 600-second timeout while pulling the image and downloading dependencies; the named cache volume avoids repeating that cost.
+  - Gradle target builds are not supported yet.
+  - Other Paper API versions and Gradle projects need dedicated tests.
+  - Server internals are still flagged, not rewritten.
+  - Stages 6 through 10 are not implemented yet.

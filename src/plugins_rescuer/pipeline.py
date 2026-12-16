@@ -14,15 +14,21 @@ class JobOptions:
     work_dir: str | None = None
     run_baseline: bool = False
     run_rules: bool = True
+    run_target_build: bool = True
 
 
 def run_job(options: JobOptions) -> dict:
     """Run the upgrade pipeline and return a report dict.
 
-    Stage 4: validates inputs, performs intake, optional baseline build, scan and fixed rules.
-    Later stages add target build, AI loop, server test and report.
+    Stage 5: validates inputs, performs intake, optional baseline, scan, rules and target build.
+    Later stages add API differences, AI loop, server test and report.
     """
-    from plugins_rescuer.build import build_maven_in_docker, docker_available, java_for_source
+    from plugins_rescuer.build import (
+        build_maven_in_docker,
+        build_target_with_paper,
+        docker_available,
+        java_for_source,
+    )
     from plugins_rescuer.intake import run_intake
     from plugins_rescuer.rules import apply_rules
     from plugins_rescuer.scan import scan_project
@@ -82,6 +88,35 @@ def run_job(options: JobOptions) -> dict:
         notes.append("Rules skipped (run_rules=False).")
 
     findings_after = rules_result.findings_after if rules_result else findings_before
+    target_build = None
+    if options.run_target_build and status != "baseline_failed":
+        if intake.build_system != "maven":
+            notes.append(
+                f"Target build not supported for build system {intake.build_system!r} (Maven only)."
+            )
+        elif not docker_available():
+            notes.append("Docker daemon not available; target build skipped.")
+        else:
+            try:
+                result = build_target_with_paper(
+                    intake.work_path,
+                    target_version=options.target_version,
+                )
+                target_build = result.to_dict()
+                status = "target_build_complete" if result.success else "target_build_failed"
+                notes.append(f"Target build {'passed' if result.success else 'failed'} in Docker.")
+                if not result.success:
+                    notes.append(f"Structured compiler errors: {len(result.errors)}.")
+                    notes.append("Stopping before later stages because the target build failed.")
+            except ValueError as exc:
+                target_build = {"success": False, "error": str(exc), "errors": []}
+                status = "target_build_failed"
+                notes.append(f"Target build could not start: {exc}")
+    elif options.run_target_build:
+        notes.append("Target build skipped because the baseline build failed.")
+    else:
+        notes.append("Target build skipped (run_target_build=False).")
+
     return {
         "status": status,
         "platform": options.platform,
@@ -99,5 +134,6 @@ def run_job(options: JobOptions) -> dict:
         "findings_before": [item.to_dict() for item in findings_before],
         "findings": [item.to_dict() for item in findings_after],
         "rules": rules_result.to_dict() if rules_result else None,
+        "target_build": target_build,
         "notes": notes,
     }

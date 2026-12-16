@@ -10,7 +10,7 @@ FIXTURE = Path(__file__).resolve().parent / "fixtures" / "fixture_a_hello"
 def test_run_job_returns_report(tmp_path):
     work_dir = tmp_path / "work"
     report = run_job(JobOptions("spigot", "1.12.2", "26.1.2", str(FIXTURE), str(work_dir)))
-    assert report["status"] == "rules_complete"
+    assert report["status"] == "target_build_complete"
     assert report["platform"] == "spigot"
     assert report["from"] == "1.12.2"
     assert report["to"] == "26.1.2"
@@ -23,4 +23,5 @@ def test_run_job_returns_report(tmp_path):
     assert report["findings"] == []
     assert report["rules"] is not None
     assert report["rules"]["commit"]
+    assert report["target_build"]["success"] is True
     assert isinstance(report["notes"], list)

@@ -19,6 +19,8 @@ try:
     )
     assert report["status"] == "target_build_complete"
     assert report["target_build"]["success"] is True
+    assert report["version_steps"]
+    assert report["api_diff"]["source_modified"] is False
     assert report["build_system"] == "maven"
     assert report["plugin_yml"]["name"] == "FixtureAHello"
     print("smoke ok:", report["status"])

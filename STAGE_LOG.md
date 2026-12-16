@@ -66,7 +66,7 @@
 
 ## Stage 5 - Target build against Paper API
 
-- Tag: pending (not committed yet).
+- Tag: `stage-5-pass` (`b958bfe`).
 - Decisions confirmed before implementation:
   - Read the Paper API dependency version from the converted `pom.xml` written by Stage 4, not from a hard-coded constant.
   - Use a named Docker Maven cache volume mounted at `/root/.m2/repository`; volume name: `plugins-rescuer-maven-cache`.
@@ -97,4 +97,38 @@
   - Gradle target builds are not supported yet.
   - Other Paper API versions and Gradle projects need dedicated tests.
   - Server internals are still flagged, not rewritten.
-  - Stages 6 through 10 are not implemented yet.
+  - Stages 7 through 10 were not implemented at the end of Stage 5.
+
+## Stage 6 - API differences and version steps
+
+- Tag: pending (not committed yet).
+- Decisions confirmed before implementation:
+  - Implement API differences lookup, not the AI fix loop.
+  - Use a curated local `api_differences.json`; no network calls and no new dependencies.
+  - Expose notes through findings and the report only; Stage 6 does not modify the work-copy source.
+  - Build the version-step plan from Paper API releases only.
+  - Include the Stage 5 tag-line documentation fix in this stage's commit.
+- Built:
+  - `src/plugins_rescuer/data/api_differences.json` with four curated, fixture-proven differences: legacy material/data flattening, version-string parsing, versioned server internals, and 26.1.2 Paper metadata.
+  - `src/plugins_rescuer/api_diff.py` with strict data validation, version-step planning, step coverage labels, and note attachment.
+  - `run_job()` now has `run_api_diff`, a `version_steps` report field, an `api_diff` report field, and status `api_diff_complete`.
+  - `findings_before` and `findings` now carry an `api_differences` list while the raw Stage 4 `rules` findings remain unchanged.
+- Tests added:
+  - Shipped API difference data validates.
+  - Invalid categories are rejected with a clear error.
+  - Version steps skip Paper-less 1.16 but include 1.16.1 and the requested target.
+  - Step coverage is labelled `tested`, `partly tested` or `untested`.
+  - Material findings receive the flattening note.
+  - Internals findings receive the versioned-internals note.
+  - API difference analysis does not modify source files.
+  - API difference stage can be skipped with `run_api_diff=False`.
+- Test results:
+  - `python -m ruff check .`: all checks passed.
+  - `python -m pytest -q`: 80 passed.
+  - `python scripts\smoke.py`: `smoke ok: target_build_complete`.
+  - `cmd /c make_check.cmd`: `make check: OK`.
+- Known gaps:
+  - The curated data is a small tested set, not a complete API compatibility database.
+  - No Paper API jars are downloaded or compared.
+  - The 26.1.2 metadata note has no scanner finding to attach to yet.
+  - The AI loop, server test and report stages are not implemented yet.

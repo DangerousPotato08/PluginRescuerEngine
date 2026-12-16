@@ -53,7 +53,10 @@ def test_accepts_valid_flags(tmp_path):
     assert report["project_path"] == str(fixture.resolve())
     assert report["work_path"] == str(work_dir.resolve())
     assert report["status"] == "target_build_complete"
+    assert report["version_steps"]
+    assert report["api_diff"] is not None
     assert report["build_system"] == "maven"
+
 
 
 def test_rejects_bad_platform():

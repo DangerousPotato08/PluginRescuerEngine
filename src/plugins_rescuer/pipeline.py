@@ -15,14 +15,16 @@ class JobOptions:
     run_baseline: bool = False
     run_rules: bool = True
     run_target_build: bool = True
+    run_api_diff: bool = True
 
 
 def run_job(options: JobOptions) -> dict:
     """Run the upgrade pipeline and return a report dict.
 
-    Stage 5: validates inputs, performs intake, optional baseline, scan, rules and target build.
-    Later stages add API differences, AI loop, server test and report.
+    Stage 6: validates inputs, intake, baseline, scan, rules, API differences and target build.
+    Later stages add the AI loop, server test and report.
     """
+    from plugins_rescuer.api_diff import analyze_api_differences
     from plugins_rescuer.build import (
         build_maven_in_docker,
         build_target_with_paper,
@@ -88,6 +90,25 @@ def run_job(options: JobOptions) -> dict:
         notes.append("Rules skipped (run_rules=False).")
 
     findings_after = rules_result.findings_after if rules_result else findings_before
+    api_diff = None
+    reported_before: list[dict] = [item.to_dict() for item in findings_before]
+    reported_after: list[dict] = [item.to_dict() for item in findings_after]
+    if options.run_api_diff and status != "baseline_failed":
+        api_diff = analyze_api_differences(
+            findings_before,
+            findings_after,
+            options.source_version,
+            options.target_version,
+        )
+        reported_before = list(api_diff.findings_before)
+        reported_after = list(api_diff.findings_after)
+        notes.extend(api_diff.notes)
+        status = "api_diff_complete"
+    elif options.run_api_diff:
+        notes.append("API differences skipped because the baseline build failed.")
+    else:
+        notes.append("API differences skipped (run_api_diff=False).")
+
     target_build = None
     if options.run_target_build and status != "baseline_failed":
         if intake.build_system != "maven":
@@ -131,9 +152,11 @@ def run_job(options: JobOptions) -> dict:
         "warnings": intake.warnings,
         "baseline": baseline,
         "levels_reached": [],
-        "findings_before": [item.to_dict() for item in findings_before],
-        "findings": [item.to_dict() for item in findings_after],
+        "version_steps": list(api_diff.version_steps) if api_diff else [],
+        "findings_before": reported_before,
+        "findings": reported_after,
         "rules": rules_result.to_dict() if rules_result else None,
+        "api_diff": api_diff.to_dict() if api_diff else None,
         "target_build": target_build,
         "notes": notes,
     }

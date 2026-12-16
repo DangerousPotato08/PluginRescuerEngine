@@ -101,7 +101,7 @@
 
 ## Stage 6 - API differences and version steps
 
-- Tag: pending (not committed yet).
+- Tag: `stage-6-pass` (`d188263`).
 - Decisions confirmed before implementation:
   - Implement API differences lookup, not the AI fix loop.
   - Use a curated local `api_differences.json`; no network calls and no new dependencies.
@@ -132,3 +132,36 @@
   - No Paper API jars are downloaded or compared.
   - The 26.1.2 metadata note has no scanner finding to attach to yet.
   - The AI loop, server test and report stages are not implemented yet.
+
+## Stage 7 - AI fix loop
+
+- Tag: pending (not committed yet).
+- Decisions confirmed before implementation:
+  - Build the AI fix loop with a mock/fake client only; no real provider, no API keys, no network calls, no new dependencies.
+  - Use unified diffs as the patch format.
+  - Default limits: 3 attempts per file, $1.00 total cost cap.
+  - Apply patches with `git apply`; reject empty/no-hunk/disallowed-file patches.
+  - Commit each accepted AI patch in the work copy.
+  - Store AI attempt logs in the report and in `.plugins_rescuer_logs/ai-patches.jsonl`.
+  - Run the AI loop only when `run_ai_loop=True` and an `ai_client` is provided.
+  - Include the Stage 6 tag-line doc fix in this stage.
+- Built:
+  - `src/plugins_rescuer/ai_loop.py` with `AiClient`/`AiSuggestion` interfaces, diff validation, `git apply`, revert-on-no-improvement, cost/attempt limits, and per-attempt JSONL logging.
+  - `run_job()` options for `run_ai_loop`, `ai_client`, `ai_max_attempts_per_file`, and `ai_max_total_cost_usd`.
+  - Pipeline integration: after a failed target build with structured errors, the loop can try file-scoped patches, rebuild, keep only improvements, and report the final build.
+- Tests added:
+  - Good patch is applied, rebuild passes, cost is counted, and an `ai:` commit is created.
+  - Patch touching a disallowed file is rejected.
+  - Patch with no improvement is reverted and attempts stop at the per-file limit.
+  - Cost limit stops the loop before overspending.
+  - No errors means the loop does nothing.
+- Test results:
+  - `python -m ruff check .`: all checks passed.
+  - `python -m pytest -q`: 85 passed.
+  - `python scripts\smoke.py`: `smoke ok: target_build_complete`.
+  - `cmd /c make_check.cmd`: `make check: OK`.
+- Known gaps:
+  - No real AI provider/model is wired up yet; only the mockable interface exists.
+  - The loop is not exposed as a CLI flag yet.
+  - Patches are limited to files named by compiler errors and validated as unified diffs.
+  - Server test and report stages are not implemented yet.

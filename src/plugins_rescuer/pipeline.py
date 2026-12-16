@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Any
 
 SUPPORTED_PLATFORMS = ("bukkit", "spigot", "paper")
 
@@ -16,14 +17,20 @@ class JobOptions:
     run_rules: bool = True
     run_target_build: bool = True
     run_api_diff: bool = True
+    run_ai_loop: bool = False
+    ai_client: Any = None
+    ai_max_attempts_per_file: int = 3
+    ai_max_total_cost_usd: float = 1.0
 
 
 def run_job(options: JobOptions) -> dict:
     """Run the upgrade pipeline and return a report dict.
 
-    Stage 6: validates inputs, intake, baseline, scan, rules, API differences and target build.
-    Later stages add the AI loop, server test and report.
+    Stage 7: validates inputs, intake, baseline, scan, rules, API differences,
+    target build and optional mockable AI loop.
+    Later stages add server test and report.
     """
+    from plugins_rescuer.ai_loop import run_ai_fix_loop
     from plugins_rescuer.api_diff import analyze_api_differences
     from plugins_rescuer.build import (
         build_maven_in_docker,
@@ -110,6 +117,7 @@ def run_job(options: JobOptions) -> dict:
         notes.append("API differences skipped (run_api_diff=False).")
 
     target_build = None
+    ai_loop = None
     if options.run_target_build and status != "baseline_failed":
         if intake.build_system != "maven":
             notes.append(
@@ -128,7 +136,44 @@ def run_job(options: JobOptions) -> dict:
                 notes.append(f"Target build {'passed' if result.success else 'failed'} in Docker.")
                 if not result.success:
                     notes.append(f"Structured compiler errors: {len(result.errors)}.")
-                    notes.append("Stopping before later stages because the target build failed.")
+                    if options.run_ai_loop and options.ai_client is not None:
+                        notes.append("Starting AI fix loop for target build errors.")
+                        ai_loop = run_ai_fix_loop(
+                            intake.work_path,
+                            errors=list(result.errors),
+                            findings=reported_after,
+                            ai_client=options.ai_client,
+                            build_fn=lambda: build_target_with_paper(
+                                intake.work_path, target_version=options.target_version
+                            ),
+                            max_attempts_per_file=options.ai_max_attempts_per_file,
+                            max_total_cost_usd=options.ai_max_total_cost_usd,
+                        ).to_dict()
+                        if ai_loop.get("final_build"):
+                            target_build = ai_loop["final_build"]
+                        status = (
+                            "target_build_complete"
+                            if target_build.get("success")
+                            else "target_build_failed"
+                        )
+                        notes.append(
+                            f"AI loop stopped: {ai_loop.get('stopped_reason')} "
+                            f"(applied={ai_loop.get('applied')}, "
+                            f"cost_usd={ai_loop.get('total_cost_usd')})."
+                        )
+                        if not target_build.get("success"):
+                            notes.append(
+                                "Stopping before later stages because the target build failed."
+                            )
+                    elif options.run_ai_loop:
+                        notes.append("AI loop requested but no ai_client was provided; skipped.")
+                        notes.append(
+                            "Stopping before later stages because the target build failed."
+                        )
+                    else:
+                        notes.append(
+                            "Stopping before later stages because the target build failed."
+                        )
             except ValueError as exc:
                 target_build = {"success": False, "error": str(exc), "errors": []}
                 status = "target_build_failed"
@@ -158,5 +203,6 @@ def run_job(options: JobOptions) -> dict:
         "rules": rules_result.to_dict() if rules_result else None,
         "api_diff": api_diff.to_dict() if api_diff else None,
         "target_build": target_build,
+        "ai_loop": ai_loop,
         "notes": notes,
     }

@@ -2,11 +2,15 @@
 
 from pathlib import Path
 
+import pytest
+
+from plugins_rescuer.build import docker_available
 from plugins_rescuer.pipeline import JobOptions, run_job
 
 FIXTURE = Path(__file__).resolve().parent / "fixtures" / "fixture_a_hello"
 
 
+@pytest.mark.skipif(not docker_available(), reason="Docker daemon not available")
 def test_run_job_returns_report(tmp_path):
     work_dir = tmp_path / "work"
     report = run_job(JobOptions("spigot", "1.12.2", "26.1.2", str(FIXTURE), str(work_dir)))
@@ -18,7 +22,8 @@ def test_run_job_returns_report(tmp_path):
     assert report["work_path"] == str(work_dir.resolve())
     assert report["build_system"] == "maven"
     assert report["plugin_yml"]["name"] == "FixtureAHello"
-    assert report["levels_reached"] == []
+    assert 1 in report["levels_reached"]
+    assert 2 in report["levels_reached"]
     assert report["version_steps"]
     assert report["findings_before"] == []
     assert report["findings"] == []

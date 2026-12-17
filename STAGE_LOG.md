@@ -135,7 +135,7 @@
 
 ## Stage 7 - AI fix loop
 
-- Tag: pending (not committed yet).
+- Tag: `stage-7-pass` (`f1e3f69`).
 - Decisions confirmed before implementation:
   - Build the AI fix loop with a mock/fake client only; no real provider, no API keys, no network calls, no new dependencies.
   - Use unified diffs as the patch format.
@@ -165,3 +165,55 @@
   - The loop is not exposed as a CLI flag yet.
   - Patches are limited to files named by compiler errors and validated as unified diffs.
   - Server test and report stages are not implemented yet.
+
+## Stage 8 - Server test
+
+- Tag: `stage-8-pass`.
+- Decisions confirmed before implementation:
+  - Resolve real Paper server jars via the official Fill v3 downloads API, with an injectable fetcher so unit tests stay offline.
+  - Prove the harness with a tiny fake server jar compiled by javac inside Docker; no real Paper required in the normal test suite.
+  - Generate the fake server jar during Docker tests; no binary fixture is committed.
+  - Send console commands as plain command names from plugin.yml (no leading slash).
+  - Add `run_server_test` (default False) so smoke/pipeline tests stay fast; real Paper is a marked manual integration test.
+  - Record success levels from evidence: 1 after target build, 2 after clean scan, 3 when plugin enables with no plugin exceptions, 4 when all declared commands run cleanly.
+  - Add a marked real-Paper integration test for the open `api-version` question; do not claim an answer until it is actually run.
+  - Include the Stage 7 tag-line documentation fix in this stage.
+- Built:
+  - `src/plugins_rescuer/server_test.py` with `resolve_paper_server_download`, `ensure_paper_server_jar`, `download_file`, `parse_server_log`, and `run_server_test`.
+  - Docker server harness mounts only the work directory, writes `eula.txt` and offline flat-world `server.properties`, copies the server jar and built plugin jar, sends console commands, kills on timeout, and removes the container.
+  - `run_job()` new options: `run_server_test`, `server_jar_path`, `paper_cache_dir`, `server_test_timeout_seconds`; report now includes `server_test` and evidence-based `levels_reached`.
+  - Marked integration test that resolves/downloads real Paper 26.1.2 and checks fixture A at levels 3 and 4.
+- Tests added:
+  - Fill v3 resolver selects the first STABLE `server:default` download and reports clear errors when none exists.
+  - Log parser detects enabled plugin, plugin exceptions, and command failures.
+  - Docker fake-server tests: good plugin reaches levels 3 and 4; `onEnable` exception stays below level 3; command failure gets level 3 but not 4; timeout kills server and leaves no container.
+  - Pipeline report exposes `server_test`, `levels_reached`, and skips cleanly when Docker is unavailable.
+  - `paper_integration` pytest marker registered in `pyproject.toml`.
+- Test results:
+  - `python -m ruff check .`: all checks passed.
+  - `python -m pytest -q -m "not paper_integration"`: 83 passed, 12 skipped (Docker unavailable on this machine; fake-server Docker tests skipped).
+  - `python scripts\smoke.py`: `smoke ok (docker unavailable, target build skipped): api_diff_complete`.
+  - Real Paper integration not run: needs Docker daemon, internet download, and several minutes.
+- Known gaps:
+  - The open question about Paper 26.1.2 loading plugins with no `api-version` is still unanswered; the marked integration test must be run before claiming a result.
+  - The fake server proves the harness and log parsing, not real plugin loading.
+  - Only Maven-built plugin jars are wired into `run_job()`'s server test so far; Gradle remains out of scope in earlier stages.
+  - Real Paper tests are excluded from `make check` by design (Docker + internet required).
+
+## Stage 9 - Report
+
+- Built:
+  - `src/plugins_rescuer/report.py` with `summarize_report`, `render_report_markdown`, and `write_report_files`.
+  - `run_job()` now writes `findings.json`, `report.json`, and `report.md` by default; `run_report` and `report_dir` control this.
+  - Report summary includes outcome counts, highest evidence-backed success level, AI cost, version-step coverage, notes, and finding details.
+- Tests added:
+  - Report outcome counts and highest level are derived from evidence.
+  - Report files are created with a Markdown summary and JSON payloads.
+- Test results:
+  - `python -m ruff check .`: all checks passed.
+  - `python -m pytest --tb=no -ra`: 85 passed, 13 skipped (Docker unavailable; real Paper integration skipped).
+  - `python scripts\smoke.py`: `smoke ok (docker unavailable, target build skipped): api_diff_complete`.
+  - `cmd /c make_check.cmd`: `make check: OK`.
+- Known gaps:
+  - Finding outcome classification is conservative and does not claim per-finding AI fixes.
+  - There is no human-verified level 5 checklist yet.

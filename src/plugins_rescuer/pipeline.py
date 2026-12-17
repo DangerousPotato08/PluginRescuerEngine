@@ -1,6 +1,7 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 SUPPORTED_PLATFORMS = ("bukkit", "spigot", "paper")
@@ -21,15 +22,16 @@ class JobOptions:
     ai_client: Any = None
     ai_max_attempts_per_file: int = 3
     ai_max_total_cost_usd: float = 1.0
+    run_server_test: bool = False
+    server_jar_path: str | None = None
+    paper_cache_dir: str | None = None
+    server_test_timeout_seconds: int = 120
+    run_report: bool = True
+    report_dir: str | None = None
 
 
 def run_job(options: JobOptions) -> dict:
-    """Run the upgrade pipeline and return a report dict.
-
-    Stage 7: validates inputs, intake, baseline, scan, rules, API differences,
-    target build and optional mockable AI loop.
-    Later stages add server test and report.
-    """
+    """Run the upgrade pipeline and return a report dict."""
     from plugins_rescuer.ai_loop import run_ai_fix_loop
     from plugins_rescuer.api_diff import analyze_api_differences
     from plugins_rescuer.build import (
@@ -39,6 +41,7 @@ def run_job(options: JobOptions) -> dict:
         java_for_source,
     )
     from plugins_rescuer.intake import run_intake
+    from plugins_rescuer.report import write_report_files
     from plugins_rescuer.rules import apply_rules
     from plugins_rescuer.scan import scan_project
     from plugins_rescuer.versioning import validate_version_pair
@@ -118,6 +121,10 @@ def run_job(options: JobOptions) -> dict:
 
     target_build = None
     ai_loop = None
+    server_test = None
+    levels_reached: list[int] = []
+    if not reported_after:
+        levels_reached.append(2)
     if options.run_target_build and status != "baseline_failed":
         if intake.build_system != "maven":
             notes.append(
@@ -134,6 +141,8 @@ def run_job(options: JobOptions) -> dict:
                 target_build = result.to_dict()
                 status = "target_build_complete" if result.success else "target_build_failed"
                 notes.append(f"Target build {'passed' if result.success else 'failed'} in Docker.")
+                if result.success:
+                    levels_reached.append(1)
                 if not result.success:
                     notes.append(f"Structured compiler errors: {len(result.errors)}.")
                     if options.run_ai_loop and options.ai_client is not None:
@@ -156,6 +165,8 @@ def run_job(options: JobOptions) -> dict:
                             if target_build.get("success")
                             else "target_build_failed"
                         )
+                        if target_build.get("success") and 1 not in levels_reached:
+                            levels_reached.append(1)
                         notes.append(
                             f"AI loop stopped: {ai_loop.get('stopped_reason')} "
                             f"(applied={ai_loop.get('applied')}, "
@@ -183,7 +194,61 @@ def run_job(options: JobOptions) -> dict:
     else:
         notes.append("Target build skipped (run_target_build=False).")
 
-    return {
+    if options.run_server_test and status != "target_build_complete":
+        notes.append("Server test skipped because the target build did not succeed.")
+    elif options.run_server_test:
+        if not docker_available():
+            notes.append("Docker daemon not available; server test skipped.")
+            status = "server_test_skipped"
+        else:
+            from plugins_rescuer.server_test import ensure_paper_server_jar, run_server_test
+
+            server_jar = options.server_jar_path
+            paper_download = None
+            try:
+                if not server_jar:
+                    cache_dir = (
+                        Path(options.paper_cache_dir)
+                        if options.paper_cache_dir
+                        else Path(intake.work_path) / ".paper-cache"
+                    )
+                    paper_download = ensure_paper_server_jar(options.target_version, cache_dir)
+                    server_jar = paper_download["jar_path"]
+                plugin_jar = target_build.get("jar_path") if target_build else None
+                if not plugin_jar:
+                    raise ValueError("Target build did not produce a plugin jar for server test.")
+                result = run_server_test(
+                    server_jar=server_jar,
+                    plugin_jar=plugin_jar,
+                    plugin_name=(intake.plugin_yml or {}).get("name") or "plugin",
+                    commands=list((intake.plugin_yml or {}).get("commands") or []),
+                    work_dir=Path(intake.work_path) / ".server-test",
+                    java_version=java_for_source(options.target_version),
+                    timeout_seconds=options.server_test_timeout_seconds,
+                )
+                server_test = result.to_dict()
+                if paper_download:
+                    server_test["paper_download"] = paper_download
+                    server_test["paper_url"] = paper_download.get("url")
+                    server_test["paper_jar"] = paper_download.get("jar_path")
+                for level in result.levels_reached:
+                    if level not in levels_reached:
+                        levels_reached.append(level)
+                status = "server_test_complete" if result.success else "server_test_failed"
+                notes.append(
+                    f"Server test {'passed' if result.success else 'failed'} "
+                    f"(levels={list(result.levels_reached)})."
+                )
+                if result.error and not result.success:
+                    notes.append(result.error)
+            except Exception as exc:  # noqa: BLE001
+                server_test = {"success": False, "error": str(exc)}
+                status = "server_test_failed"
+                notes.append(f"Server test could not run: {exc}")
+    elif options.server_jar_path or options.paper_cache_dir:
+        notes.append("Server test inputs were provided but run_server_test=False.")
+
+    report = {
         "status": status,
         "platform": options.platform,
         "from": options.source_version,
@@ -196,7 +261,7 @@ def run_job(options: JobOptions) -> dict:
         "source_version_detected": intake.source_version_detected,
         "warnings": intake.warnings,
         "baseline": baseline,
-        "levels_reached": [],
+        "levels_reached": sorted(set(levels_reached)),
         "version_steps": list(api_diff.version_steps) if api_diff else [],
         "findings_before": reported_before,
         "findings": reported_after,
@@ -204,5 +269,14 @@ def run_job(options: JobOptions) -> dict:
         "api_diff": api_diff.to_dict() if api_diff else None,
         "target_build": target_build,
         "ai_loop": ai_loop,
+        "server_test": server_test,
         "notes": notes,
+        "report_files": None,
     }
+    if options.run_report:
+        report_dir = Path(options.report_dir) if options.report_dir else Path(intake.work_path)
+        report["report_files"] = write_report_files(report, report_dir)
+        notes.append(f"Report written to {report_dir}.")
+    else:
+        notes.append("Report generation skipped (run_report=False).")
+    return report

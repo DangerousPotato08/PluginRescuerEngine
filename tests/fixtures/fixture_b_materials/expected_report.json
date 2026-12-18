@@ -1,0 +1,79 @@
+{
+  "status": "api_diff_complete",
+  "levels_reached": [2],
+  "highest_level": 2,
+  "version_step_count": 45,
+  "coverage_counts": {
+    "tested": 1,
+    "partly tested": 44,
+    "untested": 0
+  },
+  "coverage_summary": "partly tested",
+  "outcomes": {
+    "Fixed by a rule": 4,
+    "Fixed by the AI": 0,
+    "Flagged": 0,
+    "Unsupported": 0
+  },
+  "findings": [
+    {
+      "file": "src/main/java/com/example/materials/MaterialsPlugin.java",
+      "line": 19,
+      "category": "legacy_item_data",
+      "symbol": "ItemStack(data)",
+      "outcome": "Fixed by a rule",
+      "stage": "rules",
+      "evidence": [
+        "rules changed src/main/java/com/example/materials/MaterialsPlugin.java: legacy-material-data"
+      ]
+    },
+    {
+      "file": "src/main/java/com/example/materials/MaterialsPlugin.java",
+      "line": 19,
+      "category": "legacy_material",
+      "symbol": "Material.WOOL",
+      "outcome": "Fixed by a rule",
+      "stage": "rules",
+      "evidence": [
+        "rules changed src/main/java/com/example/materials/MaterialsPlugin.java: legacy-material-data"
+      ]
+    },
+    {
+      "file": "src/main/java/com/example/materials/MaterialsPlugin.java",
+      "line": 20,
+      "category": "legacy_item_data",
+      "symbol": "ItemStack(data)",
+      "outcome": "Fixed by a rule",
+      "stage": "rules",
+      "evidence": [
+        "rules changed src/main/java/com/example/materials/MaterialsPlugin.java: legacy-material-data"
+      ]
+    },
+    {
+      "file": "src/main/java/com/example/materials/MaterialsPlugin.java",
+      "line": 20,
+      "category": "legacy_material",
+      "symbol": "Material.INK_SACK",
+      "outcome": "Fixed by a rule",
+      "stage": "rules",
+      "evidence": [
+        "rules changed src/main/java/com/example/materials/MaterialsPlugin.java: legacy-material-data"
+      ]
+    }
+  ],
+  "diff_stages": ["rules"],
+  "diff_files": [
+    [
+      "pom.xml",
+      "src/main/java/com/example/materials/MaterialsPlugin.java",
+      "src/main/resources/plugin.yml"
+    ]
+  ],
+  "report_files": [
+    "changes.diff",
+    "findings.json",
+    "human_checklist.md",
+    "report.json",
+    "report.md"
+  ]
+}

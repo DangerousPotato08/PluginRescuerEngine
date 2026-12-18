@@ -62,6 +62,14 @@ def test_build_version_steps_labels_coverage():
     assert steps[1]["coverage"] in {"partly tested", "untested"}
 
 
+def test_build_version_steps_labels_untested_hops():
+    steps = build_version_steps("26.2", "26.4")
+    assert list(steps) == [
+        {"from": "26.2", "to": "26.3", "coverage": "untested"},
+        {"from": "26.3", "to": "26.4", "coverage": "untested"},
+    ]
+
+
 def test_material_findings_get_flattening_note():
     findings = tuple(scan_project(FIXTURES / "fixture_b_materials"))
     result = analyze_api_differences(findings, findings, "1.12.2", "26.1.2")

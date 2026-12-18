@@ -6,6 +6,7 @@ import sys
 from collections.abc import Sequence
 
 from plugins_rescuer.pipeline import JobOptions, run_job
+from plugins_rescuer.report import exit_code_for_report
 from plugins_rescuer.versioning import validate_version_pair
 
 
@@ -72,7 +73,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         parser.error(str(exc))
     json.dump(report, sys.stdout, indent=2, ensure_ascii=False)
     sys.stdout.write("\n")
-    return 0 if report.get("status") != "error" else 1
+    return exit_code_for_report(report)
+
 
 
 if __name__ == "__main__":

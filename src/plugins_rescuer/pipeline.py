@@ -41,10 +41,11 @@ def run_job(options: JobOptions) -> dict:
         java_for_source,
     )
     from plugins_rescuer.intake import run_intake
-    from plugins_rescuer.report import write_report_files
+    from plugins_rescuer.report import collect_report_diffs, summarize_report, write_report_files
     from plugins_rescuer.rules import apply_rules
     from plugins_rescuer.scan import scan_project
     from plugins_rescuer.versioning import validate_version_pair
+
 
     validate_version_pair(options.source_version, options.target_version)
     if options.platform not in SUPPORTED_PLATFORMS:
@@ -122,7 +123,9 @@ def run_job(options: JobOptions) -> dict:
     target_build = None
     ai_loop = None
     server_test = None
+    findings_after_ai: list[dict] | None = None
     levels_reached: list[int] = []
+
     if not reported_after:
         levels_reached.append(2)
     if options.run_target_build and status != "baseline_failed":
@@ -172,7 +175,23 @@ def run_job(options: JobOptions) -> dict:
                             f"(applied={ai_loop.get('applied')}, "
                             f"cost_usd={ai_loop.get('total_cost_usd')})."
                         )
+                        if ai_loop.get("applied"):
+                            final_scan = scan_project(intake.work_path)
+                            if options.run_api_diff:
+                                final_diff = analyze_api_differences(
+                                    findings_before,
+                                    final_scan,
+                                    options.source_version,
+                                    options.target_version,
+                                )
+                                findings_after_ai = list(final_diff.findings_after)
+                            else:
+                                findings_after_ai = [item.to_dict() for item in final_scan]
+                            if not findings_after_ai and 2 not in levels_reached:
+                                levels_reached.append(2)
+                            notes.append("Rescanned the work copy after AI patches.")
                         if not target_build.get("success"):
+
                             notes.append(
                                 "Stopping before later stages because the target build failed."
                             )
@@ -248,8 +267,16 @@ def run_job(options: JobOptions) -> dict:
     elif options.server_jar_path or options.paper_cache_dir:
         notes.append("Server test inputs were provided but run_server_test=False.")
 
+    diffs = collect_report_diffs(
+        {
+            "work_path": intake.work_path,
+            "rules": rules_result.to_dict() if rules_result else None,
+            "ai_loop": ai_loop,
+        }
+    )
     report = {
         "status": status,
+
         "platform": options.platform,
         "from": options.source_version,
         "to": options.target_version,
@@ -264,8 +291,12 @@ def run_job(options: JobOptions) -> dict:
         "levels_reached": sorted(set(levels_reached)),
         "version_steps": list(api_diff.version_steps) if api_diff else [],
         "findings_before": reported_before,
-        "findings": reported_after,
+        "findings_after_rules": reported_after,
+        "findings_after_ai": findings_after_ai,
+        "findings": findings_after_ai if findings_after_ai is not None else reported_after,
+        "diffs": diffs,
         "rules": rules_result.to_dict() if rules_result else None,
+
         "api_diff": api_diff.to_dict() if api_diff else None,
         "target_build": target_build,
         "ai_loop": ai_loop,
@@ -276,7 +307,9 @@ def run_job(options: JobOptions) -> dict:
     if options.run_report:
         report_dir = Path(options.report_dir) if options.report_dir else Path(intake.work_path)
         report["report_files"] = write_report_files(report, report_dir)
+        report["report_summary"] = summarize_report(report)
         notes.append(f"Report written to {report_dir}.")
+
     else:
         notes.append("Report generation skipped (run_report=False).")
     return report

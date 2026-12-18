@@ -46,7 +46,7 @@ def test_accepts_valid_flags(tmp_path):
             str(work_dir),
         ]
     )
-    assert res.returncode == 0, res.stderr
+    assert res.returncode == 1, res.stderr
     report = json.loads(res.stdout)
     assert report["platform"] == "spigot"
     assert report["from"] == "1.12.2"
@@ -107,4 +107,4 @@ def test_main_callable_returns_int(tmp_path):
             str(tmp_path / "work"),
         ]
     )
-    assert rc == 0
+    assert rc == 1

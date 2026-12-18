@@ -168,7 +168,7 @@
 
 ## Stage 8 - Server test
 
-- Tag: `stage-8-pass`.
+- Tag: `stage-8-pass` (code present; tag not created in this workspace).
 - Decisions confirmed before implementation:
   - Resolve real Paper server jars via the official Fill v3 downloads API, with an injectable fetcher so unit tests stay offline.
   - Prove the harness with a tiny fake server jar compiled by javac inside Docker; no real Paper required in the normal test suite.
@@ -180,7 +180,7 @@
   - Include the Stage 7 tag-line documentation fix in this stage.
 - Built:
   - `src/plugins_rescuer/server_test.py` with `resolve_paper_server_download`, `ensure_paper_server_jar`, `download_file`, `parse_server_log`, and `run_server_test`.
-  - Docker server harness mounts only the work directory, writes `eula.txt` and offline flat-world `server.properties`, copies the server jar and built plugin jar, sends console commands, kills on timeout, and removes the container.
+  - Docker server harness mounts only the work directory, writes `eula.txt` and offline flat-world `server.properties`, copies the server jar and built plugin jar, sends console commands after the server `Done` line, uses stdin `stop`, and falls back to Docker stop/kill on timeout/hang.
   - `run_job()` new options: `run_server_test`, `server_jar_path`, `paper_cache_dir`, `server_test_timeout_seconds`; report now includes `server_test` and evidence-based `levels_reached`.
   - Marked integration test that resolves/downloads real Paper 26.1.2 and checks fixture A at levels 3 and 4.
 - Tests added:
@@ -188,32 +188,44 @@
   - Log parser detects enabled plugin, plugin exceptions, and command failures.
   - Docker fake-server tests: good plugin reaches levels 3 and 4; `onEnable` exception stays below level 3; command failure gets level 3 but not 4; timeout kills server and leaves no container.
   - Pipeline report exposes `server_test`, `levels_reached`, and skips cleanly when Docker is unavailable.
-  - `paper_integration` pytest marker registered in `pyproject.toml`.
+  - `paper_integration` pytest marker registered in `pyproject.toml` (deselected by default).
 - Test results:
   - `python -m ruff check .`: all checks passed.
-  - `python -m pytest -q -m "not paper_integration"`: 83 passed, 12 skipped (Docker unavailable on this machine; fake-server Docker tests skipped).
-  - `python scripts\smoke.py`: `smoke ok (docker unavailable, target build skipped): api_diff_complete`.
-  - Real Paper integration not run: needs Docker daemon, internet download, and several minutes.
+  - `python -m pytest -q --tb=no`: 97 passed, 1 deselected (Docker available; real Paper integration deselected).
+  - `python -m pytest -m paper_integration tests/test_server_test_paper_integration.py -q`: 1 passed.
+  - `python scripts\smoke.py`: `smoke ok: target_build_complete`.
+- Evidence (real Paper 26.1.2, fixture A, no `api-version` in plugin.yml):
+  - Plugin loaded/enabled cleanly and `hello` command ran (`Hello!`), then server stopped cleanly.
+  - This answers the open question for this tested case: Paper 26.1.2 loaded the plugin without `api-version` and it reached levels 3 and 4.
 - Known gaps:
-  - The open question about Paper 26.1.2 loading plugins with no `api-version` is still unanswered; the marked integration test must be run before claiming a result.
-  - The fake server proves the harness and log parsing, not real plugin loading.
+  - The fake server proves the harness and log parsing, not real plugin behavior beyond tested cases.
   - Only Maven-built plugin jars are wired into `run_job()`'s server test so far; Gradle remains out of scope in earlier stages.
-  - Real Paper tests are excluded from `make check` by design (Docker + internet required).
+  - Real Paper tests are excluded from default runs (Docker + internet required).
 
 ## Stage 9 - Report
 
+- Tag: `stage-9-pass` (code present; tag not created in this workspace).
 - Built:
-  - `src/plugins_rescuer/report.py` with `summarize_report`, `render_report_markdown`, and `write_report_files`.
-  - `run_job()` now writes `findings.json`, `report.json`, and `report.md` by default; `run_report` and `report_dir` control this.
+  - `src/plugins_rescuer/report.py` with `summarize_report`, `render_report_markdown`, `render_changes_diff`, `render_human_checklist`, `collect_report_diffs`, `write_report_files`, and `exit_code_for_report`.
+  - `run_job()` now writes `findings.json`, `report.json`, `report.md`, `human_checklist.md`, and `changes.diff` by default; `run_report` and `report_dir` control this.
   - Report summary includes outcome counts, highest evidence-backed success level, AI cost, version-step coverage, notes, and finding details.
+  - Finding details carry per-finding provenance. AI fixes are claimed only when an accepted patch touched the file and the final target build passed.
+  - `changes.diff` collects the rules commit patch with `git show` and accepted AI patches from the loop.
+  - `human_checklist.md` contains unchecked items and states that level 5 is never marked automatically.
+  - CLI exit codes: `0` only at level 4 with no `Flagged`/`Unsupported` findings, `1` for partial success, `2` for failure or no evidence-backed progress.
 - Tests added:
   - Report outcome counts and highest level are derived from evidence.
   - Report files are created with a Markdown summary and JSON payloads.
+  - Golden end-to-end report payloads for fixtures A/B/C cover outcomes, coverage, per-finding provenance, diffs and report files.
+  - Untested version hops are labelled `untested`.
+  - AI provenance is rejected without an accepted patch and passing build.
+  - Diff collection and rendering include both rules and AI patches.
+  - Exit codes distinguish success, partial success, failure and no progress.
 - Test results:
   - `python -m ruff check .`: all checks passed.
-  - `python -m pytest --tb=no -ra`: 85 passed, 13 skipped (Docker unavailable; real Paper integration skipped).
-  - `python scripts\smoke.py`: `smoke ok (docker unavailable, target build skipped): api_diff_complete`.
-  - `cmd /c make_check.cmd`: `make check: OK`.
+  - `python -m pytest -q --tb=short`: 105 passed, 1 deselected.
+  - `python -m pytest -m paper_integration tests/test_server_test_paper_integration.py -q`: 1 passed.
+  - `python scripts\smoke.py`: `smoke ok: target_build_complete`.
 - Known gaps:
-  - Finding outcome classification is conservative and does not claim per-finding AI fixes.
-  - There is no human-verified level 5 checklist yet.
+  - Level 5 still requires a person to complete the generated checklist; the tool never claims it automatically.
+  - AI provenance is file-level and build-backed, not a line-by-line proof of intent.

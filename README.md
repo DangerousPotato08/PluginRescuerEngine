@@ -98,6 +98,14 @@ plugins-rescuer --platform spigot --from 1.12.2 --to 26.1.2 ./my-plugin
 
 The tool also reads `plugin.yml` and the code to check your choices, and warns you if they disagree. It rejects a source below 1.12.2, a target that is not newer than the source, and a target with no Paper API.
 
+Exit codes:
+
+| Code | Meaning |
+| --- | --- |
+| `0` | Full success: level 4 was proved and no finding is `Flagged` or `Unsupported` |
+| `1` | Partial success: the pipeline proved some progress but not full success |
+| `2` | Failure: a build or server test failed, or no evidence-backed progress was made |
+
 TODO: list any other options that exist in the finished tool (cost limit, attempts per file, output folder, offline mode).
 
 ### Output
@@ -108,10 +116,13 @@ Each run creates a folder and leaves your original untouched:
 runs/<run-id>/
   original/        untouched copy of your plugin
   work/            Git repository with one commit per stage
-  findings.json    everything the scanner found
-  report.md        the human-readable report
-  report.json      the same report for other tools
-  test-server/     the Paper jar, world and logs from the server test
+   findings.json       scanner findings and per-finding outcomes
+   report.json         the same report for other tools
+   report.md           the human-readable report
+   human_checklist.md  unchecked level-5 verification items
+   changes.diff        unified diffs from the rules and accepted AI patches
+   test-server/        the Paper jar, world and logs from the server test
+
 ```
 
 The converted project and its built jar are in `work/`.
@@ -178,11 +189,13 @@ Levels 1 to 4 are automatic. Level 5 always needs you.
 `report.md` lists every finding with one of four outcomes:
 
 - **Fixed by a rule:** deterministic and repeatable.
-- **Fixed by the AI:** a guess that compiled, so review it.
+- **Fixed by the AI:** a patch was accepted for that file and the final target build passed, so review it.
 - **Flagged:** needs a person; marked with a comment in the code.
 - **Unsupported:** the tool cannot handle it.
 
-It also shows the diffs, the AI cost, the success level reached, and the coverage (tested, partly tested or untested) of each version step in your range.
+Each finding also records the evidence used to choose its outcome. The tool does not claim a line-by-line AI fix without build proof.
+
+It also shows the diffs, the AI cost, the success level reached, and the coverage (tested, partly tested or untested) of each version step in your range. `human_checklist.md` lists the checks a person must complete before level 5; the tool never marks level 5 automatically.
 
 Illustrative format of a report summary:
 
